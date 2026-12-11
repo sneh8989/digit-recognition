@@ -1,7 +1,5 @@
 # Handwritten Digit Recognition System
 
-**Ticket:** AIML-001 | **Project type:** Machine learning proof of concept
-
 ## Overview
 
 This project recognizes handwritten digits (0–9) using supervised multiclass classification. It establishes a simple majority-class baseline and compares it with a Logistic Regression model on the same held-out test set. The goal is a reproducible, modular and tested baseline, not a production-ready OCR service.
