@@ -1,21 +1,10 @@
-"""Local FastAPI application. Model inference is added in a later task."""
+"""FastAPI application entry point."""
 from fastapi import FastAPI
-from pydantic import BaseModel
-
-
-class HealthResponse(BaseModel):
-    status: str
-    service: str
-
+from api.routes import router
 
 app = FastAPI(
     title="Handwritten Digit Recognition API",
-    version="0.1.0",
-    description="Local REST API for the AIML-003 digit recognition project.",
+    version="0.2.0",
+    description="Local REST API for AIML-003. Recorded metadata is available; inference is not yet enabled.",
 )
-
-
-@app.get("/health", response_model=HealthResponse, tags=["Health"])
-def health() -> HealthResponse:
-    """Check service liveness; this does not check model readiness."""
-    return HealthResponse(status="ok", service="digit-recognition")
+app.include_router(router)
