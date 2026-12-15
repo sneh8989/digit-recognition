@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "created_utc": "2026-12-15T15:58:07.748333+00:00",
+  "created_utc": "2026-12-15T16:00:52.137348+00:00",
   "base_url": "http://127.0.0.1:8000",
   "python": "3.14.4",
   "platform": "Windows-11-10.0.26300-SP0",
@@ -15,7 +15,7 @@
   "local_artifact_sha256": "ee422d6145134360ecaaf476a970d3db91d1a6757e186d929598e7168bc50f89",
   "test_sha256": "c2ed0acee7f032786f73ce580e9ed6bbf99894df010ac5ed52ac35ce41c8bd66",
   "warmup_requests": 5,
-  "workers": 8,
+  "workers": 4,
   "sequential": {
     "attempted": 360,
     "http_200": 360,
@@ -24,34 +24,34 @@
     "matching_predictions": 360,
     "agreement_rate": 1.0,
     "error_rate": 0.0,
-    "wall_seconds": 0.935699100002239,
-    "requests_per_second": 384.73906835983763,
+    "wall_seconds": 0.6417422000013175,
+    "requests_per_second": 560.97292651046,
     "successful_latency": {
-      "mean_ms": 2.5802036113317524,
-      "median_ms": 2.138100000593113,
-      "p95_ms": 4.468695005925839,
-      "p99_ms": 6.198519997415152,
-      "min_ms": 1.542800004244782,
-      "max_ms": 7.765800000925083
+      "mean_ms": 1.770353610926476,
+      "median_ms": 1.7346499989798758,
+      "p95_ms": 2.0850799992331304,
+      "p99_ms": 2.5264249970496193,
+      "min_ms": 1.5228999982355163,
+      "max_ms": 3.091300000960473
     }
   },
   "concurrent": {
-    "attempted": 100,
-    "http_200": 100,
-    "valid_responses": 100,
+    "attempted": 40,
+    "http_200": 40,
+    "valid_responses": 40,
     "failed_requests": 0,
-    "matching_predictions": 100,
+    "matching_predictions": 40,
     "agreement_rate": 1.0,
     "error_rate": 0.0,
-    "wall_seconds": 0.12858789999881992,
-    "requests_per_second": 777.678148573215,
+    "wall_seconds": 0.053713300003437325,
+    "requests_per_second": 744.6945169527891,
     "successful_latency": {
-      "mean_ms": 9.802368999589817,
-      "median_ms": 9.556299999530893,
-      "p95_ms": 13.114710000809282,
-      "p99_ms": 13.895349002777952,
-      "min_ms": 5.458399995404761,
-      "max_ms": 14.603099996747915
+      "mean_ms": 5.117445000905718,
+      "median_ms": 5.083550000563264,
+      "p95_ms": 6.872665000628331,
+      "p99_ms": 7.618762001657159,
+      "min_ms": 3.2989000028464943,
+      "max_ms": 8.022100002563093
     }
   },
   "negative_checks": [

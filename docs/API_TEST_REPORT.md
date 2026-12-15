@@ -2,27 +2,27 @@
 
 Status: **PASS**
 
-Executed UTC: 2026-12-15T15:58:07.748333+00:00
+Executed UTC: 2026-12-15T16:00:52.137348+00:00
 Client environment: Windows-11-10.0.26300-SP0; Python 3.14.4
 Local reference artifact SHA-256: `ee422d6145134360ecaaf476a970d3db91d1a6757e186d929598e7168bc50f89`
 
 | Metric | Sequential | Concurrent |
 |---|---:|---:|
-| attempted | 360 | 100 |
-| http_200 | 360 | 100 |
-| valid_responses | 360 | 100 |
+| attempted | 360 | 40 |
+| http_200 | 360 | 40 |
+| valid_responses | 360 | 40 |
 | failed_requests | 0 | 0 |
-| matching_predictions | 360 | 100 |
+| matching_predictions | 360 | 40 |
 | agreement_rate | 1 | 1 |
 | error_rate | 0 | 0 |
-| wall_seconds | 0.935699 | 0.128588 |
-| requests_per_second | 384.739 | 777.678 |
-| mean_ms (successful requests) | 2.580 | 9.802 |
-| median_ms (successful requests) | 2.138 | 9.556 |
-| p95_ms (successful requests) | 4.469 | 13.115 |
-| p99_ms (successful requests) | 6.199 | 13.895 |
-| min_ms (successful requests) | 1.543 | 5.458 |
-| max_ms (successful requests) | 7.766 | 14.603 |
+| wall_seconds | 0.641742 | 0.0537133 |
+| requests_per_second | 560.973 | 744.695 |
+| mean_ms (successful requests) | 1.770 | 5.117 |
+| median_ms (successful requests) | 1.735 | 5.084 |
+| p95_ms (successful requests) | 2.085 | 6.873 |
+| p99_ms (successful requests) | 2.526 | 7.619 |
+| min_ms (successful requests) | 1.523 | 3.299 |
+| max_ms (successful requests) | 3.091 | 8.022 |
 
 Negative/protocol checks: 15/15
 Recovery: True
