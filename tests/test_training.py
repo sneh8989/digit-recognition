@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from src.data_loader import load_data
-from src.train import split_data, train_models
+from src.training import split_data, train_models
 
 
 @pytest.fixture(scope="module")
