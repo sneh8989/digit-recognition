@@ -2,15 +2,16 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 
 from api.dependencies import get_model_info, get_model_service
+from api.exceptions import APIError
 from api.model_service import ModelService
 from api.schemas import (
-    HealthResponse, ModelInfoResponse, PredictionRequest, PredictionResponse,
+    ErrorResponse, HealthResponse, ModelInfoResponse, PredictionRequest, PredictionResponse,
 )
 
-router = APIRouter()
+router = APIRouter(responses={500: {"model": ErrorResponse, "description": "Internal server error"}})
 logger = logging.getLogger(__name__)
 
 
@@ -22,7 +23,7 @@ def health() -> HealthResponse:
 
 @router.get(
     "/model-info", response_model=ModelInfoResponse, tags=["Model"],
-    responses={503: {"description": "Recorded metadata unavailable or invalid"}},
+    responses={503: {"model": ErrorResponse, "description": "Recorded metadata unavailable or invalid"}},
 )
 def model_info(info: Annotated[ModelInfoResponse, Depends(get_model_info)]) -> ModelInfoResponse:
     """Return recorded evaluation metrics, not live model performance."""
@@ -31,8 +32,12 @@ def model_info(info: Annotated[ModelInfoResponse, Depends(get_model_info)]) -> M
 
 @router.post(
     "/predict", response_model=PredictionResponse, tags=["Prediction"],
-    responses={503: {"description": "Inference service not ready"},
-               500: {"description": "Model inference failed"}},
+    responses={
+        400: {"model": ErrorResponse, "description": "Unparseable request body"},
+        422: {"model": ErrorResponse, "description": "Invalid prediction request"},
+        503: {"model": ErrorResponse, "description": "Inference service not ready"},
+        500: {"model": ErrorResponse, "description": "Model inference failed or internal error"},
+    },
 )
 def predict(
     request: PredictionRequest,
@@ -40,9 +45,9 @@ def predict(
 ) -> PredictionResponse:
     """Validate the request and run the already fitted model."""
     if service is None:
-        raise HTTPException(status_code=503, detail="Inference service not ready")
+        raise APIError(503, "MODEL_UNAVAILABLE", "Inference service not ready")
     try:
         return PredictionResponse(predicted_digit=service.predict(request.pixels))
     except Exception:
         logger.exception("Model inference failed")
-        raise HTTPException(status_code=500, detail="Model inference failed") from None
+        raise APIError(500, "INFERENCE_ERROR", "Model inference failed") from None

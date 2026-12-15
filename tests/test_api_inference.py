@@ -114,7 +114,7 @@ def test_startup_failure_is_safe(artifact, monkeypatch, problem):
         assert client.get("/health").status_code == 200
         response = client.post("/predict", json={"pixels": X[0].tolist()})
         assert response.status_code == 503
-        assert response.json() == {"detail": "Inference service not ready"}
+        assert response.json() == {"error": {"code": "MODEL_UNAVAILABLE", "message": "Inference service not ready", "details": []}}
         info_response = client.get("/model-info")
         if problem == "missing_report":
             assert info_response.status_code == 503
@@ -142,5 +142,5 @@ def test_inference_failure_returns_safe_500(artifact, monkeypatch, problem):
         monkeypatch.setattr(application.state.model_service.model, "predict", fail)
         response = client.post("/predict", json={"pixels": X[0].tolist()})
         assert response.status_code == 500
-        assert response.json() == {"detail": "Model inference failed"}
+        assert response.json() == {"error": {"code": "INFERENCE_ERROR", "message": "Model inference failed", "details": []}}
         assert client.get("/health").status_code == 200

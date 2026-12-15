@@ -75,7 +75,7 @@ def test_unavailable_metadata(metadata_client, problem):
         path.write_text(json.dumps(data), encoding="utf-8")
     response = client.get("/model-info")
     assert response.status_code == 503
-    assert response.json() == {"detail": "Model metadata unavailable or invalid"}
+    assert response.json() == {"error": {"code": "METADATA_UNAVAILABLE", "message": "Model metadata unavailable or invalid", "details": []}}
     assert client.get("/health").status_code == 200
 
 
@@ -83,7 +83,7 @@ def test_valid_prediction_explicitly_unavailable(app):
     with TestClient(app) as client:
         response = client.post("/predict", json={"pixels": [0, 16, 2.5, 0] * 16})
         assert response.status_code == 503
-        assert response.json() == {"detail": "Inference service not ready"}
+        assert response.json() == {"error": {"code": "MODEL_UNAVAILABLE", "message": "Inference service not ready", "details": []}}
 
 
 @pytest.mark.parametrize("payload", [{}, {"pixels": [0]*63}, {"pixels": [0]*65},

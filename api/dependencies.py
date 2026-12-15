@@ -3,8 +3,9 @@ import logging
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, Request
 
+from api.exceptions import APIError
 from api.model_service import ModelService, read_model_info
 from api.schemas import ModelInfoResponse
 
@@ -27,7 +28,7 @@ def get_model_info(
         return read_model_info(directory)
     except (OSError, ValueError, TypeError, KeyError):
         logger.warning("Recorded model metadata unavailable or invalid")
-        raise HTTPException(status_code=503, detail="Model metadata unavailable or invalid") from None
+        raise APIError(503, "METADATA_UNAVAILABLE", "Model metadata unavailable or invalid") from None
 
 
 def get_model_service(request: Request) -> ModelService | None:

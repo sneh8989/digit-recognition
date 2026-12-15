@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from api.exceptions import register_exception_handlers
 from api.model_service import ModelService
 from api.routes import router
 
@@ -30,12 +31,13 @@ def create_app(root: Path = ROOT) -> FastAPI:
 
     application = FastAPI(
         title="Handwritten Digit Recognition API",
-        version="0.3.0",
+        version="0.4.0",
         description="Local REST API for AIML-003. Inference uses the verified saved pipeline.",
         lifespan=lifespan,
     )
     application.state.root = Path(root).resolve()
     application.state.model_service = None
+    register_exception_handlers(application)
     application.include_router(router)
     return application
 

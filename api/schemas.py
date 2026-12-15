@@ -37,3 +37,18 @@ class PredictionRequest(BaseModel):
 
 class PredictionResponse(BaseModel):
     predicted_digit: Digit
+
+
+class ErrorDetail(BaseModel):
+    field: str
+    message: str
+
+
+class ErrorInfo(BaseModel):
+    code: str
+    message: str
+    details: list[ErrorDetail] = Field(default_factory=list)
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorInfo
