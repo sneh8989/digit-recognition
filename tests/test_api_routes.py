@@ -4,12 +4,17 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from api.app import app
+from api.app import create_app
 from api.dependencies import get_experiments_dir
 
 
 @pytest.fixture
-def metadata_client(tmp_path):
+def app(tmp_path):
+    return create_app(tmp_path)
+
+
+@pytest.fixture
+def metadata_client(tmp_path, app):
     info = {"selected_model": "svm", "features": 64, "classes": list(range(10)),
             "cv_macro_f1": 0.98, "test_samples": 360}
     metrics = {"accuracy": 0.96, "macro_f1": 0.95, "samples": 360, "labels": list(range(10))}
@@ -23,7 +28,7 @@ def metadata_client(tmp_path):
         app.dependency_overrides.pop(get_experiments_dir, None)
 
 
-def test_three_documented_routes():
+def test_three_documented_routes(app):
     with TestClient(app) as client:
         paths = client.get("/openapi.json").json()["paths"]
         assert set(paths) == {"/health", "/model-info", "/predict"}
@@ -74,7 +79,7 @@ def test_unavailable_metadata(metadata_client, problem):
     assert client.get("/health").status_code == 200
 
 
-def test_valid_prediction_explicitly_unavailable():
+def test_valid_prediction_explicitly_unavailable(app):
     with TestClient(app) as client:
         response = client.post("/predict", json={"pixels": [0, 16, 2.5, 0] * 16})
         assert response.status_code == 503
@@ -85,13 +90,13 @@ def test_valid_prediction_explicitly_unavailable():
     {"pixels": [0]*63 + [-1]}, {"pixels": [0]*63 + [17]},
     {"pixels": [0]*63 + ["5"]}, {"pixels": [0]*63 + [True]},
     {"pixels": [0]*64, "extra": 1}])
-def test_prediction_contract_rejects_invalid_input(payload):
+def test_prediction_contract_rejects_invalid_input(payload, app):
     with TestClient(app) as client:
         response = client.post("/predict", json=payload)
         assert response.status_code == 422
 
 
-def test_wrong_method_and_unknown_route():
+def test_wrong_method_and_unknown_route(app):
     with TestClient(app) as client:
         assert client.get("/predict").status_code == 405
         assert client.get("/unknown").status_code == 404
