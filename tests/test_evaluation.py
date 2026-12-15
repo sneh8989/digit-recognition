@@ -9,8 +9,8 @@ import numpy as np
 import pytest
 
 from src.data_loader import load_data
-from src.evaluate import calculate_metrics, evaluate_models, save_errors
-from src.train import split_data, train_models
+from src.evaluation import calculate_metrics, evaluate_models, save_errors
+from src.training import split_data, train_models
 
 
 def test_known_metrics():

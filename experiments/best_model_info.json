@@ -1,0 +1,112 @@
+{
+  "created_utc": "2026-12-15T14:05:13.300405+00:00",
+  "dataset": "sklearn.datasets.load_digits",
+  "dataset_sha256": "70e137d7486e574c8f37270badd208d266befb4d44680050c4bd2040b6a6851e",
+  "train_sha256": "5a213a816f2a371dae14e714096775bbab9803afe7aad85f5ec89f7c9c6f29b6",
+  "test_sha256": "c2ed0acee7f032786f73ce580e9ed6bbf99894df010ac5ed52ac35ce41c8bd66",
+  "features": 64,
+  "classes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "train_samples": 1437,
+  "test_samples": 360,
+  "test_size": 0.2,
+  "random_state": 42,
+  "stratified": true,
+  "cv_folds": 5,
+  "cv_shuffle": true,
+  "selection_metric": "mean CV macro F1",
+  "tie_break": "lower CV F1 SD, then model name; within grid first candidate",
+  "selected_model": "svm",
+  "best_params": {
+    "classifier__C": 1,
+    "classifier__gamma": "scale"
+  },
+  "cv_macro_f1": 0.9812108421021921,
+  "cv_accuracy": 0.9812112853271391,
+  "cv_macro_f1_sd": 0.005937634882793934,
+  "parameter_grids": {
+    "logistic_regression": {
+      "classifier__alpha": [
+        100,
+        10,
+        1,
+        0.1,
+        0.01
+      ]
+    },
+    "knn": {
+      "classifier__n_neighbors": [
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "classifier__weights": [
+        "uniform",
+        "distance"
+      ]
+    },
+    "svm": {
+      "classifier__C": [
+        0.1,
+        1,
+        10,
+        100
+      ],
+      "classifier__gamma": [
+        "scale",
+        0.001,
+        0.01,
+        0.1
+      ]
+    },
+    "random_forest": {
+      "n_estimators": [
+        100,
+        200
+      ],
+      "max_depth": [
+        null,
+        10,
+        20
+      ],
+      "min_samples_leaf": [
+        1,
+        2,
+        4
+      ]
+    }
+  },
+  "candidate_count": 49,
+  "cv_search_fits": 245,
+  "search_refits": 4,
+  "artifact": "models/best_model.joblib",
+  "artifact_sha256": "ee422d6145134360ecaaf476a970d3db91d1a6757e186d929598e7168bc50f89",
+  "artifact_bytes": 123300,
+  "reload_predictions_identical": true,
+  "python": "3.14.4",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "dependencies": {
+    "scikit-learn": "1.10.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.8.0"
+  },
+  "evaluation_limitations": [
+    "The same held-out split was evaluated on Day 1; it is not a fresh project-wide benchmark.",
+    "CV winner scores may be optimistic because candidates share validation folds.",
+    "Digits are 8x8 dataset samples; external handwriting performance is unverified."
+  ]
+}
