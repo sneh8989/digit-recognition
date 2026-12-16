@@ -1,0 +1,473 @@
+{
+  "status": "PASS",
+  "created_utc": "2026-12-15T16:00:52.137348+00:00",
+  "base_url": "http://127.0.0.1:8000",
+  "python": "3.14.4",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "client_dependencies": {
+    "httpx": "0.28.1",
+    "fastapi": "0.128.2",
+    "uvicorn": "0.48.0",
+    "scikit-learn": "1.10.0",
+    "numpy": "2.5.5"
+  },
+  "server_api_version": "0.4.0",
+  "local_artifact_sha256": "ee422d6145134360ecaaf476a970d3db91d1a6757e186d929598e7168bc50f89",
+  "test_sha256": "c2ed0acee7f032786f73ce580e9ed6bbf99894df010ac5ed52ac35ce41c8bd66",
+  "warmup_requests": 5,
+  "workers": 4,
+  "sequential": {
+    "attempted": 360,
+    "http_200": 360,
+    "valid_responses": 360,
+    "failed_requests": 0,
+    "matching_predictions": 360,
+    "agreement_rate": 1.0,
+    "error_rate": 0.0,
+    "wall_seconds": 0.6417422000013175,
+    "requests_per_second": 560.97292651046,
+    "successful_latency": {
+      "mean_ms": 1.770353610926476,
+      "median_ms": 1.7346499989798758,
+      "p95_ms": 2.0850799992331304,
+      "p99_ms": 2.5264249970496193,
+      "min_ms": 1.5228999982355163,
+      "max_ms": 3.091300000960473
+    }
+  },
+  "concurrent": {
+    "attempted": 40,
+    "http_200": 40,
+    "valid_responses": 40,
+    "failed_requests": 0,
+    "matching_predictions": 40,
+    "agreement_rate": 1.0,
+    "error_rate": 0.0,
+    "wall_seconds": 0.053713300003437325,
+    "requests_per_second": 744.6945169527891,
+    "successful_latency": {
+      "mean_ms": 5.117445000905718,
+      "median_ms": 5.083550000563264,
+      "p95_ms": 6.872665000628331,
+      "p99_ms": 7.618762001657159,
+      "min_ms": 3.2989000028464943,
+      "max_ms": 8.022100002563093
+    }
+  },
+  "negative_checks": [
+    {
+      "case": "short",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "long",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "negative",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "above_range",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "string",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "boolean",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "missing",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "extra",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "malformed",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "unknown_route",
+      "expected_status": 404,
+      "actual_status": 404,
+      "expected_code": "NOT_FOUND",
+      "actual_code": "NOT_FOUND",
+      "passed": true
+    },
+    {
+      "case": "wrong_method",
+      "expected_status": 405,
+      "actual_status": 405,
+      "expected_code": "METHOD_NOT_ALLOWED",
+      "actual_code": "METHOD_NOT_ALLOWED",
+      "passed": true
+    },
+    {
+      "case": "NaN",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "Infinity",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "-Infinity",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    },
+    {
+      "case": "1e309",
+      "expected_status": 422,
+      "actual_status": 422,
+      "expected_code": "VALIDATION_ERROR",
+      "actual_code": "VALIDATION_ERROR",
+      "passed": true
+    }
+  ],
+  "recovered_after_invalid_requests": true,
+  "direct_metrics": {
+    "samples": 360,
+    "correct": 351,
+    "incorrect": 9,
+    "accuracy": 0.975,
+    "macro_precision": 0.9759601706970129,
+    "macro_recall": 0.9747619047619047,
+    "macro_f1": 0.9748467821381158,
+    "labels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "confusion_matrix": [
+      [
+        36,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        35,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        35,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        37,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        35,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        37,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        36,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        35,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        32,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        33
+      ]
+    ]
+  },
+  "api_metrics": {
+    "samples": 360,
+    "correct": 351,
+    "incorrect": 9,
+    "accuracy": 0.975,
+    "macro_precision": 0.9759601706970129,
+    "macro_recall": 0.9747619047619047,
+    "macro_f1": 0.9748467821381158,
+    "labels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "confusion_matrix": [
+      [
+        36,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        35,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        35,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        37,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        35,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        37,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        36,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        35,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        32,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        33
+      ]
+    ]
+  },
+  "limitations": [
+    "Local HTTP client-observed round-trip latency, not isolated model compute time.",
+    "Warm-up, readiness, negative and recovery requests excluded from performance metrics.",
+    "Sequential and concurrent wall time includes client work; concurrency uses a subset of the same test set.",
+    "Server artifact hash is not exposed by the API; agreement establishes observed output parity, not server byte identity.",
+    "Previously used held-out split; no new external data or production load claims."
+  ]
+}
