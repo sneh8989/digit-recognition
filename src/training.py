@@ -8,8 +8,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 
-RANDOM_STATE = 42
-TEST_SIZE = 0.2
+from src.config import RANDOM_STATE, TEST_SIZE
 
 
 def split_data(X, y):

@@ -146,7 +146,18 @@ def test_unavailable_model_and_metadata(tmp_path):
 def test_openapi_matches_error_contract(endpoint):
     client, _ = endpoint
     schema = client.get('/openapi.json').json()
-    assert set(schema['paths']) == {'/health', '/model-info', '/predict'}
+    assert set(schema["paths"]) == {
+            "/health",
+            "/model-info",
+            "/predict",
+            "/ready",
+    }
+    assert (
+    schema["paths"]["/ready"]["get"]["responses"]
+        ["503"]["content"]["application/json"]
+        ["schema"]["$ref"]
+        == "#/components/schemas/ErrorResponse"
+    )
     for code in ('400', '422', '500', '503'):
         response = schema['paths']['/predict']['post']['responses'][code]
         assert response['content']['application/json']['schema']['$ref'] == '#/components/schemas/ErrorResponse'

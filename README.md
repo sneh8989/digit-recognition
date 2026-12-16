@@ -340,3 +340,96 @@ The offline verifier checks the trusted local artifact, dataset fingerprints, 36
 - [Latency CSV](experiments/api/api_latency.csv)
 
 Local warmed-up latency is not production capacity or an SLA. Output parity is not proof of server byte identity. The test split was inspected on earlier days. External handwriting validation, authentication, cloud hosting, Docker, request/rate limits and monitoring are deferred. Do not edit installed packages or suppress the known dependency warning to claim a clean run.
+
+
+<!-- AIML-004: DAY 4 -->
+
+## Day 4 — Production Engineering and MLOps
+
+Day 4 adds production-oriented engineering capabilities
+while preserving the original trained SVM pipeline.
+
+### Features
+
+- GitHub Actions continuous integration
+- Centralized environment-based configuration
+- Structured JSON request logging
+- Model readiness endpoint
+- Docker containerization
+- Randomized hyperparameter search comparison
+- 159 locally verified automated tests
+
+### API Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /health | Application liveness |
+| GET | /ready | Model readiness |
+| GET | /model-info | Recorded model metadata |
+| POST | /predict | Digit classification |
+
+### Environment Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| DIGIT_ARTIFACT_ROOT | Project root | Model and metadata directory |
+| DIGIT_LOG_LEVEL | INFO | Application logging severity |
+
+### Run Locally
+
+```powershell
+python -m pip install -r requirements.txt -r requirements-api.txt
+python -m uvicorn api.app:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Swagger documentation: http://127.0.0.1:8000/docs
+
+### Run with Docker
+
+```powershell
+docker build -t digit-recognition:aiml-004 .
+docker run -d --name digit-recognition-api -p 127.0.0.1:8001:8000 digit-recognition:aiml-004
+docker ps
+docker logs digit-recognition-api
+```
+
+Docker API documentation: http://127.0.0.1:8001/docs
+
+Stop and remove the container:
+
+```powershell
+docker stop digit-recognition-api
+docker rm digit-recognition-api
+```
+
+### Hyperparameter Experiment
+
+```powershell
+python -m scripts.run_randomized_search
+```
+
+RandomizedSearchCV reduced the number of cross-validation
+fits from 80 to 40. The original fitted model is preserved.
+Rerunning this experiment replaces only its two CSV reports.
+
+### Final Verification
+
+```powershell
+python -m pip check
+python main.py --verify
+python -m scripts.verify_api_submission
+python -m pytest tests -q
+```
+
+### Day 4 Reports
+
+- [Day 4 internship report](docs/DAY_4_REPORT.md)
+- [Randomized search summary](experiments/randomized_search_summary.csv)
+- [Search candidate results](experiments/randomized_search_candidates.csv)
+
+Verified Docker prediction parity: 360/360.
+
+Recorded model accuracy: 97.50%.
+
+This is an educational, locally verified inference service,
+not a fully production-certified deployment.

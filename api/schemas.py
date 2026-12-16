@@ -12,6 +12,9 @@ class HealthResponse(BaseModel):
     status: Literal["ok"]
     service: Literal["digit-recognition"]
 
+class ReadinessResponse(BaseModel):
+    status: Literal["ready"]
+    model_loaded: Literal[True]
 
 class ModelInfoResponse(BaseModel):
     model: str = Field(min_length=1, strict=True)

@@ -7,9 +7,16 @@ from fastapi import APIRouter, Depends
 from api.dependencies import get_model_info, get_model_service
 from api.exceptions import APIError
 from api.model_service import ModelService
+
 from api.schemas import (
-    ErrorResponse, HealthResponse, ModelInfoResponse, PredictionRequest, PredictionResponse,
+    ErrorResponse,
+    HealthResponse,
+    ReadinessResponse,
+    ModelInfoResponse,
+    PredictionRequest,
+    PredictionResponse,
 )
+
 
 router = APIRouter(responses={500: {"model": ErrorResponse, "description": "Internal server error"}})
 logger = logging.getLogger(__name__)
@@ -28,6 +35,38 @@ def health() -> HealthResponse:
 def model_info(info: Annotated[ModelInfoResponse, Depends(get_model_info)]) -> ModelInfoResponse:
     """Return recorded evaluation metrics, not live model performance."""
     return info
+
+
+@router.get(
+    "/ready",
+    response_model=ReadinessResponse,
+    tags=["Health"],
+    responses={
+        503: {
+            "model": ErrorResponse,
+            "description": "Inference service not ready",
+        }
+    },
+)
+def ready(
+    service: Annotated[
+        ModelService | None,
+        Depends(get_model_service)
+    ],
+) -> ReadinessResponse:
+    """Check whether the model is ready for inference."""
+
+    if service is None:
+        raise APIError(
+            503,
+            "MODEL_UNAVAILABLE",
+            "Inference service not ready",
+        )
+
+    return ReadinessResponse(
+        status="ready",
+        model_loaded=True,
+    )
 
 
 @router.post(

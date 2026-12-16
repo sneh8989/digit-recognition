@@ -108,7 +108,17 @@ def verify(root=ROOT):
         require(report['client_dependencies'][name] == info['dependencies'][name], f'Benchmark {name} version mismatch')
     schema = create_app(root).openapi()  # no lifespan, no network requests
     require(report['server_api_version'] == schema['info']['version'], 'Benchmark API version mismatch')
-    require(set(schema['paths']) == {'/health','/model-info','/predict'}, 'Unexpected API paths')
+
+    require(
+        set(schema["paths"]) == {
+            "/health",
+            "/model-info",
+            "/predict",
+            "/ready",
+        },
+        "Unexpected API paths",
+    )
+
     print('PASS: trusted local artifact, dataset fingerprints, recorded predictions and API contract')
     rows = read_csv(folder/'api_predictions.csv', ['test_position','actual','direct_prediction',
                                                    'api_prediction','http_status','agreement','error'])
