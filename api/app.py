@@ -9,11 +9,13 @@ from api.exceptions import register_exception_handlers
 from api.model_service import ModelService
 from api.routes import router
 
-ROOT = Path(__file__).resolve().parents[1]
+from src.config import PROJECT_ROOT, load_settings
+
+ROOT = PROJECT_ROOT
 logger = logging.getLogger(__name__)
 
 
-def create_app(root: Path = ROOT) -> FastAPI:
+def create_app(root: Path | None = None) -> FastAPI:
     """Build an independent application; tests can use isolated artifacts."""
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -35,7 +37,11 @@ def create_app(root: Path = ROOT) -> FastAPI:
         description="Local REST API for AIML-003. Inference uses the verified saved pipeline.",
         lifespan=lifespan,
     )
-    application.state.root = Path(root).resolve()
+    settings = load_settings(root)
+    
+    application.state.settings = settings
+    application.state.root = settings.artifact_root
+    
     application.state.model_service = None
     register_exception_handlers(application)
     application.include_router(router)
