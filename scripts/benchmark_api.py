@@ -164,7 +164,7 @@ def run_benchmark(client, root=ROOT, *, workers=4, concurrent_count=40):
                        'cv_macro_f1': info['cv_macro_f1']}.items():
         require(math.isclose(model_info[key], value, abs_tol=1e-9, rel_tol=0), f'Server metadata mismatch: {key}')
     schema = client.get('/openapi.json')
-    
+
     require(
         schema.status_code == 200
         and set(schema.json()["paths"]) == {

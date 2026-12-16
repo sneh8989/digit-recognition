@@ -108,7 +108,7 @@ def verify(root=ROOT):
         require(report['client_dependencies'][name] == info['dependencies'][name], f'Benchmark {name} version mismatch')
     schema = create_app(root).openapi()  # no lifespan, no network requests
     require(report['server_api_version'] == schema['info']['version'], 'Benchmark API version mismatch')
-    
+
     require(
         set(schema["paths"]) == {
             "/health",

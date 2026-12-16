@@ -11,7 +11,7 @@ Score = Annotated[float, Field(strict=True, ge=0, le=1, allow_inf_nan=False)]
 class HealthResponse(BaseModel):
     status: Literal["ok"]
     service: Literal["digit-recognition"]
-    
+
 class ReadinessResponse(BaseModel):
     status: Literal["ready"]
     model_loaded: Literal[True]

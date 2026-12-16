@@ -67,7 +67,7 @@ def ready(
         status="ready",
         model_loaded=True,
     )
-    
+
 
 @router.post(
     "/predict", response_model=PredictionResponse, tags=["Prediction"],
