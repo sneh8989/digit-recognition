@@ -28,10 +28,17 @@ def metadata_client(tmp_path, app):
         app.dependency_overrides.pop(get_experiments_dir, None)
 
 
-def test_three_documented_routes(app):
+def test_four_documented_routes(app):
     with TestClient(app) as client:
         paths = client.get("/openapi.json").json()["paths"]
-        assert set(paths) == {"/health", "/model-info", "/predict"}
+        assert set(paths) == {
+            "/health",
+            "/model-info",
+            "/predict",
+            "/ready",
+        }
+        assert "get" in paths["/ready"]
+        assert "503" in paths["/ready"]["get"]["responses"]
         assert "get" in paths["/health"] and "get" in paths["/model-info"]
         assert "post" in paths["/predict"]
         assert "503" in paths["/predict"]["post"]["responses"]

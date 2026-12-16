@@ -164,7 +164,28 @@ def run_benchmark(client, root=ROOT, *, workers=4, concurrent_count=40):
                        'cv_macro_f1': info['cv_macro_f1']}.items():
         require(math.isclose(model_info[key], value, abs_tol=1e-9, rel_tol=0), f'Server metadata mismatch: {key}')
     schema = client.get('/openapi.json')
-    require(schema.status_code == 200 and set(schema.json()['paths']) == {'/health', '/model-info', '/predict'}, 'OpenAPI routes mismatch')
+    
+    require(
+        schema.status_code == 200
+        and set(schema.json()["paths"]) == {
+            "/health",
+            "/model-info",
+            "/predict",
+            "/ready",
+        },
+        "OpenAPI routes mismatch",
+    )
+
+    readiness = client.get("/ready")
+    require(
+        readiness.status_code == 200
+        and readiness.json() == {
+            "status": "ready",
+            "model_loaded": True,
+        },
+        "Model readiness check failed",
+    )
+
     require(client.get('/docs').status_code == 200 and client.get('/redoc').status_code == 200, 'Documentation unavailable')
     for i in range(5):
         row = prediction(client, 'warmup', i, X, y, direct)

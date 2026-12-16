@@ -16,6 +16,17 @@ from src.data_loader import load_data
 from src.models import build_models
 from src.training import split_data
 
+def test_real_model_readiness(artifact):
+    root, _, _ = artifact
+
+    with TestClient(create_app(root)) as client:
+        response = client.get("/ready")
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "status": "ready",
+            "model_loaded": True,
+        }
 
 @pytest.fixture(scope="session")
 def fitted_artifact(tmp_path_factory):
