@@ -1,0 +1,3 @@
+method,model,configurations,cv_folds,cv_fits,best_params,best_macro_f1,best_accuracy,std_macro_f1,search_seconds
+GridSearchCV,svm,16,5,80,"{""classifier__C"": 1, ""classifier__gamma"": ""scale""}",0.9812108421021921,0.9812112853271391,0.005937634882793934,8.23782029999711
+RandomizedSearchCV,svm,8,5,40,"{""classifier__C"": 10, ""classifier__gamma"": ""scale""}",0.9798243736631107,0.9798223964382501,0.006286205755108985,3.9368310000027122
