@@ -1,143 +1,128 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Handwritten digit recognition using machine learning"
-    />
-    <title>Digit Recognition | AIML-005</title>
-    <link rel="stylesheet" href="./styles.css" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <script src="./preprocessing.js" defer></script>
-    <script src="./app.js" defer></script>
-  </head>
-  <body>
-    <main class="container">
-      <header class="header">
-        <div>
-          <span class="eyebrow">AIML-005 · MACHINE LEARNING</span>
-          <h1>Digit Recognition</h1>
-          <p>Draw or upload a handwritten digit to recognize it.</p>
-        </div>
 
-        <div class="status" id="api-status" role="status">
-          <span class="status-dot"></span>
-          <span id="api-status-text">Not connected</span>
-        </div>
-      </header>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Handwritten digit recognition using machine learning" />
+  <title>Digit Recognition | AIML-005</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script src="./preprocessing.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
 
-      <section class="workspace">
-        <article class="panel">
-          <h2>Input digit</h2>
-          <p class="muted">Draw a single digit from 0 to 9.</p>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <span class="eyebrow">AIML-005 · MACHINE LEARNING</span>
+        <h1>Digit Recognition</h1>
+        <p>Draw or upload a handwritten digit to recognize it.</p>
+      </div>
 
-          <canvas
-            id="drawing-canvas"
-            width="280"
-            height="280"
-            aria-label="Handwritten digit drawing area"
-          >
-            Your browser does not support canvas.
-          </canvas>
+      <div class="status" id="api-status" role="status">
+        <span class="status-dot"></span>
+        <span id="api-status-text">Not connected</span>
+      </div>
+    </header>
 
-          <div class="actions">
-            <button id="clear-btn" class="secondary" type="button">
-              Clear canvas
-            </button>
+    <section class="workspace">
+      <article class="panel">
+        <h2>Input digit</h2>
+        <p class="muted">Draw a single digit from 0 to 9.</p>
 
-            <button id="upload-btn" class="secondary" type="button">
-              Upload image
-            </button>
+        <canvas id="drawing-canvas" width="280" height="280" aria-label="Handwritten digit drawing area">
+          Your browser does not support canvas.
+        </canvas>
 
-            <input
-              id="image-input"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              hidden
-            />
-          </div>
-
-          <button id="predict-btn" class="primary" type="button" disabled>
-            Predict digit
+        <div class="actions">
+          <button id="clear-btn" class="secondary" type="button">
+            Clear canvas
           </button>
 
-          <p class="hint">
-            Supported images: PNG, JPEG and WebP, up to 5 MB. Maximum image
-            dimensions: 4096 × 4096 pixels.
-          </p>
+          <button id="upload-btn" class="secondary" type="button">
+            Upload image
+          </button>
 
-          <div class="input-guidance">
-            <strong>For best results</strong>
+          <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+        </div>
 
-            <ul>
-              <li>Draw or upload one digit from 0 to 9.</li>
-              <li>Use thick, clear strokes and a plain background.</li>
-              <li>Avoid multiple digits and complex photographs.</li>
-            </ul>
+        <button id="predict-btn" class="primary" type="button" disabled>
+          Predict digit
+        </button>
+
+        <p class="hint">
+          Supported images: PNG, JPEG and WebP, up to 5 MB. Maximum image
+          dimensions: 4096 × 4096 pixels.
+        </p>
+
+        <div class="input-guidance">
+          <strong>For best results</strong>
+
+          <ul>
+            <li>Draw or upload one digit from 0 to 9.</li>
+            <li>Use thick, clear strokes and a plain background.</li>
+            <li>Avoid multiple digits and complex photographs.</li>
+          </ul>
+        </div>
+
+        <p id="message" role="status" aria-live="polite"></p>
+      </article>
+
+      <article class="panel">
+        <h2>Prediction result</h2>
+        <p class="muted">Machine learning inference output.</p>
+
+        <div class="result-box" aria-live="polite">
+          <span class="muted">Recognized digit</span>
+          <div id="prediction-result">—</div>
+          <span id="prediction-status" class="muted">
+            Waiting for prediction
+          </span>
+        </div>
+
+        <h3>Preprocessing preview</h3>
+
+        <div class="preview-container">
+          <canvas id="preview-canvas" width="8" height="8" aria-label="Eight by eight preprocessed image">
+          </canvas>
+
+          <div>
+            <strong>8 × 8 grayscale</strong>
+            <p class="muted">64 input features</p>
+            <p class="muted">Pixel range: 0–16</p>
           </div>
+        </div>
 
-          <p id="message" role="status" aria-live="polite"></p>
-        </article>
+        <h3>Model information</h3>
 
-        <article class="panel">
-          <h2>Prediction result</h2>
-          <p class="muted">Machine learning inference output.</p>
-
-          <div class="result-box" aria-live="polite">
-            <span class="muted">Recognized digit</span>
-            <div id="prediction-result">—</div>
-            <span id="prediction-status" class="muted">
-              Waiting for prediction
-            </span>
+        <div class="metrics">
+          <div class="metric">
+            <span>Model</span>
+            <strong id="model-name">—</strong>
           </div>
-
-          <h3>Preprocessing preview</h3>
-
-          <div class="preview-container">
-            <canvas
-              id="preview-canvas"
-              width="8"
-              height="8"
-              aria-label="Eight by eight preprocessed image"
-            >
-            </canvas>
-
-            <div>
-              <strong>8 × 8 grayscale</strong>
-              <p class="muted">64 input features</p>
-              <p class="muted">Pixel range: 0–16</p>
-            </div>
+          <div class="metric">
+            <span>Test accuracy</span>
+            <strong id="model-accuracy">—</strong>
           </div>
-
-          <h3>Model information</h3>
-
-          <div class="metrics">
-            <div class="metric">
-              <span>Model</span>
-              <strong id="model-name">—</strong>
-            </div>
-            <div class="metric">
-              <span>Test accuracy</span>
-              <strong id="model-accuracy">—</strong>
-            </div>
-            <div class="metric">
-              <span>Macro F1 score</span>
-              <strong id="model-f1">—</strong>
-            </div>
-            <div class="metric">
-              <span>Digit classes</span>
-              <strong>10</strong>
-            </div>
+          <div class="metric">
+            <span>Macro F1 score</span>
+            <strong id="model-f1">—</strong>
           </div>
-        </article>
-      </section>
-      <p>
-        Predictions are not guaranteed to be correct. Reported accuracy
-        represents held-out dataset performance.
-      </p>
-      <footer>Handwritten Digit Recognition · AIML Internship · Day 5</footer>
-    </main>
-  </body>
+          <div class="metric">
+            <span>Digit classes</span>
+            <strong>10</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+    <p class="disclaimer">
+      Predictions are not guaranteed to be correct. Reported accuracy
+      represents held-out dataset performance.
+    </p>
+    <footer>Handwritten Digit Recognition · AIML Internship · Day 5</footer>
+  </main>
+</body>
+
 </html>

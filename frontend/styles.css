@@ -1,4 +1,3 @@
-
 :root {
     color-scheme: dark;
     --background: #0b1120;
@@ -125,7 +124,7 @@ p {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 24px;
-    align-items: start;
+    align-items: stretch;
 }
 
 .panel {
@@ -272,6 +271,10 @@ button:disabled {
 
 #message.success {
     color: var(--success);
+}
+
+.disclaimer {
+    text-align: center;
 }
 
 footer {
