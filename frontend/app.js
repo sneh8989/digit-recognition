@@ -31,6 +31,7 @@ let activePointer = null;
 let lastPoint = null;
 let hasInput = false;
 let uploadVersion = 0;
+let currentPixels = null;
 
 function showMessage(text = "", type = "") {
     message.textContent = text;
@@ -38,11 +39,47 @@ function showMessage(text = "", type = "") {
 }
 
 function resetPrediction() {
+    currentPixels = null;
+
     predictionResult.textContent = "—";
     predictionStatus.textContent = "Waiting for prediction";
 
     previewCtx.fillStyle = "#000000";
     previewCtx.fillRect(0, 0, 8, 8);
+}
+
+function updatePreview() {
+    try {
+        const imageData = ctx.getImageData(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        currentPixels =
+            DigitPreprocessing.preprocessImageData(imageData);
+
+        DigitPreprocessing.renderPreview(
+            previewCanvas,
+            currentPixels
+        );
+
+        hasInput = true;
+
+        return true;
+
+    } catch (error) {
+        currentPixels = null;
+        hasInput = false;
+
+        previewCtx.fillStyle = "#000000";
+        previewCtx.fillRect(0, 0, 8, 8);
+
+        showMessage(error.message, "error");
+
+        return false;
+    }
 }
 
 function fillBackground() {
@@ -146,6 +183,10 @@ function stopDrawing(event) {
     if (canvas.hasPointerCapture(event.pointerId)) {
         canvas.releasePointerCapture(event.pointerId);
     }
+
+    if (updatePreview()) {
+        showMessage("Digit ready for prediction.", "success");
+    }
 }
 
 async function loadImage(file) {
@@ -195,20 +236,47 @@ async function loadImage(file) {
             );
         }
 
-        fillBackground();
-
         const scale = Math.min(
             canvas.width / image.naturalWidth,
             canvas.height / image.naturalHeight
         );
 
-        const width = image.naturalWidth * scale;
-        const height = image.naturalHeight * scale;
+        const width = Math.max(
+            1,
+            Math.round(image.naturalWidth * scale)
+        );
+
+        const height = Math.max(
+            1,
+            Math.round(image.naturalHeight * scale)
+        );
 
         const x = (canvas.width - width) / 2;
         const y = (canvas.height - height) / 2;
 
-        ctx.drawImage(image, x, y, width, height);
+        const temporaryCanvas = document.createElement("canvas");
+
+        temporaryCanvas.width = width;
+        temporaryCanvas.height = height;
+
+        const temporaryContext = temporaryCanvas.getContext("2d");
+
+        temporaryContext.fillStyle = "#ffffff";
+        temporaryContext.fillRect(0, 0, width, height);
+
+        temporaryContext.drawImage(image, 0, 0, width, height);
+
+        const background = Math.round(
+            DigitPreprocessing.estimateBackground(
+                temporaryContext.getImageData(0, 0, width, height)
+            )
+        );
+
+        ctx.fillStyle = `rgb(${background}, ${background}, ${background})`;
+
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.drawImage(temporaryCanvas, x, y);
 
         activePointer = null;
         lastPoint = null;
@@ -216,10 +284,12 @@ async function loadImage(file) {
 
         resetPrediction();
 
-        showMessage(
-            "Image uploaded successfully.",
-            "success"
-        );
+        if (updatePreview()) {
+            showMessage(
+                "Image uploaded and preprocessed successfully.",
+                "success"
+            );
+        }
 
     } catch (error) {
         if (version === uploadVersion) {
@@ -260,7 +330,7 @@ function initialize() {
     predictBtn.disabled = true;
 
     showMessage(
-        "Drawing and upload are available. Prediction integration is pending."
+        "Draw or upload a digit to generate its 8 × 8 preview."
     );
 }
 
