@@ -6,6 +6,7 @@ import logging
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from api.exceptions import register_exception_handlers
 from api.model_service import ModelService
@@ -57,10 +58,12 @@ def create_app(root: Path | None = None) -> FastAPI:
 
     application = FastAPI(
         title="Handwritten Digit Recognition API",
-        version="0.4.0",
+        version="0.5.0",
         description=(
-            "Local REST API for AIML-003. "
-            "Inference uses the verified saved pipeline."
+            "Handwritten digit recognition application "
+            "with browser-based image preprocessing and "
+            "verified SVM inference. "
+            "Developed for AIML-005."
         ),
         lifespan=lifespan,
     )
@@ -73,6 +76,15 @@ def create_app(root: Path | None = None) -> FastAPI:
 
     register_exception_handlers(application)
     application.include_router(router)
+
+    application.mount(
+        "/ui",
+        StaticFiles(
+            directory=PROJECT_ROOT / "frontend",
+            html=True
+        ),
+        name="frontend"
+    )
 
     return application
 

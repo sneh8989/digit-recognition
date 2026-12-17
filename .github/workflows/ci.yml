@@ -1,5 +1,5 @@
 
-name: Python CI
+name: Application CI
 
 on:
   push:
@@ -18,9 +18,9 @@ permissions:
 
 jobs:
   test:
-    name: Automated Python Tests
+    name: Python, JavaScript and Browser Tests
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     env:
       MPLBACKEND: Agg
@@ -48,3 +48,26 @@ jobs:
 
       - name: Run automated tests
         run: python -m pytest tests -v
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install JavaScript test dependencies
+        run: npm ci
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check frontend/app.js
+          node --check frontend/preprocessing.js
+
+      - name: Run JavaScript unit tests
+        run: npm test
+
+      - name: Install Chromium for browser testing
+        run: npx playwright install chromium
+
+      - name: Run browser end-to-end tests
+        run: npm run test:e2e

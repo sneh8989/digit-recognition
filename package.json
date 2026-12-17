@@ -1,0 +1,31 @@
+{
+  "name": "digit-recognition",
+  "version": "1.0.0",
+  "description": "This project recognizes handwritten digits (0–9) using supervised multiclass classification. Day 1 establishes a majority-class baseline and Logistic Regression; Day 2 compares four classifiers, runs stratified cross-validation and tuning, and saves a selected SVM pipeline. The unified CLI exposes both workflows. This is a reproducible educational system, not a production-ready OCR service.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/frontend/preprocessing.test.cjs",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sneh8989/digit-recognition.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sneh8989/digit-recognition/issues"
+  },
+  "homepage": "https://github.com/sneh8989/digit-recognition#readme",
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  },
+  "private": true
+}

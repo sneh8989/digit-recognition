@@ -1,4 +1,4 @@
-# AIML-003 — API testing and benchmarking
+# AIML-005 — API testing and benchmarking
 
 Run from the repository root in the original model training environment. No new dependencies are needed.
 

@@ -1,6 +1,6 @@
 # Handwritten Digit Recognition API
 
-AIML-003 | Local deployment | API version 0.4.0
+AIML-005 | Local deployment | API version 0.5.0
 
 ## Quick start
 
@@ -23,6 +23,38 @@ Checks application liveness, not readiness. No request body. HTTP 200:
 ```json
 {"status":"ok","service":"digit-recognition"}
 ```
+
+
+## GET /ready
+
+Checks whether the verified model is available
+for inference.
+
+HTTP 200:
+
+```json
+{
+    "status": "ready",
+    "model_loaded": true
+}
+```
+
+HTTP 503 is returned if the model is unavailable.
+
+## Browser Application
+
+The frontend is available at:
+
+http://127.0.0.1:8000/ui/
+
+PNG, JPEG and WebP images are processed locally
+in the browser into 64 numerical pixel values.
+
+The /predict endpoint accepts numerical features,
+not raw image files.
+
+See [Frontend Architecture](FRONTEND_ARCHITECTURE.md)
+for implementation details.
 
 ## GET /model-info
 
@@ -80,7 +112,7 @@ The envelope contains `code`, `message` and `details` (list of field/message obj
 - `api/model_service.py`: metadata, trusted loading, compatibility checks, fitted model contract and inference.
 - `api/dependencies.py`: dependency injection for model and metadata.
 - `api/schemas.py`: request, response and error schemas.
-- `api/routes.py`: three application endpoints.
+- `api/routes.py`: Four application endpoints.
 - `api/exceptions.py`: centralized safe JSON errors and protocol headers.
 - `src/model_persistence.py`: existing artifact loader and metrics.
 
@@ -90,4 +122,4 @@ Joblib uses pickle-based serialization: load only trusted artifacts. SHA-256 ver
 
 Run `python -m scripts.benchmark_api` while Uvicorn is running. See [testing methodology](API_TESTING.md) and [generated report](API_TEST_REPORT.md). Stop Uvicorn; run `python -m scripts.verify_api_submission` and `python -m pytest tests -q`. The offline audit is not a repeat of the benchmark. It requires the default 360+40 workload.
 
-This is a local proof of concept, not a hardened production deployment. Authentication, external image handling, request/rate limits, monitoring, cloud hosting and Docker are deferred. Liveness is not readiness. Local round-trip timings are not production guarantees; output parity is not proof of server byte identity. The test split is not freshly independent.
+This is a local proof of concept, not a hardened production deployment. Authentication, Single-digit browser image preprocessing supported, request/rate limits, monitoring, cloud hosting and Docker deployment locally verified. Liveness is not readiness. Local round-trip timings are not production guarantees; output parity is not proof of server byte identity. The test split is not freshly independent.
