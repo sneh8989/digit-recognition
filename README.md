@@ -1,5 +1,14 @@
 # Handwritten Digit Recognition System
 
+> **Current release: v0.5.0 — AIML-005**
+>
+> Complete handwritten digit recognition application with
+> browser-based drawing, image upload, preprocessing,
+> FastAPI inference, Docker deployment and automated testing.
+>
+> Start with the Day 5 section for current usage instructions.
+> Earlier sections describe historical internship milestones.
+
 ## Overview
 
 This project recognizes handwritten digits (0–9) using supervised multiclass classification. Day 1 establishes a majority-class baseline and Logistic Regression; Day 2 compares four classifiers, runs stratified cross-validation and tuning, and saves a selected SVM pipeline. The unified CLI exposes both workflows. This is a reproducible educational system, not a production-ready OCR service.
@@ -433,3 +442,260 @@ Recorded model accuracy: 97.50%.
 
 This is an educational, locally verified inference service,
 not a fully production-certified deployment.
+
+
+<!-- AIML-005: DAY 5 -->
+
+## Day 5 — Frontend Integration and Application Release
+
+Day 5 completes the handwritten digit recognition
+application by integrating a responsive browser interface
+with the verified SVM inference service.
+
+Application version: **0.5.0**
+
+### Application Features
+
+- Interactive drawing canvas with pointer event support.
+- PNG, JPEG and WebP image uploads.
+- Client-side grayscale conversion and polarity detection.
+- Foreground extraction, cropping and centering.
+- 8 × 8 image normalization and 64-feature extraction.
+- Pixel intensity normalization between 0 and 16.
+- Live preprocessing preview.
+- Real-time FastAPI model inference.
+- Dynamic model evaluation metrics.
+- API readiness monitoring and request timeout handling.
+- Invalid image rejection and previous input recovery.
+- Responsive browser interface.
+- Structured application logging.
+- Non-root Docker deployment.
+
+### Technology Stack
+
+| Component | Technology |
+| --- | --- |
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | FastAPI, Uvicorn |
+| Machine Learning | scikit-learn, NumPy |
+| Selected Model | RBF Support Vector Machine |
+| Model Persistence | Joblib |
+| Python Testing | Pytest |
+| JavaScript Testing | Node.js test runner |
+| Browser Testing | Playwright, Chromium |
+| CI | GitHub Actions |
+| Deployment | Docker |
+
+### Application Architecture
+
+```text
+Browser drawing / image upload
+             |
+             v
+Client-side image preprocessing
+             |
+             v
+8 x 8 grayscale representation
+             |
+             v
+64 normalized pixel values
+             |
+             v
+FastAPI POST /predict
+             |
+             v
+Saved StandardScaler + SVM pipeline
+             |
+             v
+Predicted digit (0-9)
+```
+
+The model is loaded once per application process.
+Inference does not retrain the model.
+
+### Run Locally
+
+Use Python 3.14.4 and the pinned project dependencies.
+
+```powershell
+git clone https://github.com/sneh8989/digit-recognition.git
+cd digit-recognition
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+python -m pip install -r requirements.txt -r requirements-api.txt
+python -m pip check
+python main.py --verify
+
+python -m uvicorn api.app:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Open the application:
+
+http://127.0.0.1:8000/ui/
+
+### Application Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /ui/ | Browser application |
+| GET | /health | Application liveness |
+| GET | /ready | Model readiness |
+| GET | /model-info | Model metadata |
+| POST | /predict | Digit classification |
+| GET | /docs | Swagger documentation |
+| GET | /redoc | ReDoc documentation |
+| GET | /openapi.json | API specification |
+
+### Using the Application
+
+1. Open the browser interface.
+2. Confirm that the API status is ready.
+3. Draw one digit or upload an image.
+4. Inspect the 8 × 8 preprocessing preview.
+5. Click Predict digit.
+6. View the model prediction.
+7. Clear the canvas before entering another digit.
+
+Supported upload formats are PNG, JPEG and WebP.
+Maximum file size is 5 MB and maximum image
+dimensions are 4096 × 4096 pixels.
+
+### Run with Docker
+
+```powershell
+docker build -t digit-recognition:0.5.0 .
+docker run -d --name digit-recognition-app -p 127.0.0.1:8000:8000 digit-recognition:0.5.0
+
+docker ps
+docker logs digit-recognition-app
+docker inspect --format '{{.State.Health.Status}}' digit-recognition-app
+```
+
+Open http://127.0.0.1:8000/ui/.
+
+Stop and remove the container:
+
+```powershell
+docker stop digit-recognition-app
+docker rm digit-recognition-app
+```
+
+The container runs as a non-root user with UID 10001.
+Node.js and Playwright are development tools and are
+not required inside the inference container.
+
+### Automated Testing
+
+Install JavaScript development dependencies using
+Node.js 24 and the committed npm lock file.
+
+```powershell
+npm ci
+npx playwright install chromium
+
+python -m pytest tests -q
+npm test
+npm run test:e2e
+```
+
+Stop other applications using port 8000 before
+running the Playwright tests.
+
+| Test layer | Passed |
+| --- | ---: |
+| Python regression and integration | 180 |
+| JavaScript unit tests | 13 |
+| Browser end-to-end tests | 14 |
+| Total | 207 |
+
+GitHub Actions executes all three testing layers.
+
+### Model Evaluation Results
+
+| Metric | Value |
+| --- | ---: |
+| Dataset samples | 1797 |
+| Training samples | 1437 |
+| Test samples | 360 |
+| Selected model | SVM |
+| Test accuracy | 97.50% |
+| Macro F1 score | 97.48% |
+| Cross-validation macro F1 | 98.12% |
+| Correct test predictions | 351 |
+| Incorrect test predictions | 9 |
+
+The original trained model was preserved during Day 5.
+
+### API Benchmark — 17 December 2026
+
+| Metric | Sequential | Concurrent |
+| --- | ---: | ---: |
+| Requests | 360 | 40 |
+| Valid responses | 360 | 40 |
+| Prediction agreement | 100% | 100% |
+| Mean latency (ms) | 2.342 | 6.687 |
+| Median latency (ms) | 2.192 | 6.752 |
+| P95 latency (ms) | 3.880 | 9.016 |
+| P99 latency (ms) | 4.239 | 9.208 |
+| Throughput (requests/s) | 424.23 | 569.90 |
+| Failed requests | 0 | 0 |
+
+All 15 negative/protocol checks passed.
+Recovery after invalid requests was successful.
+
+These are local benchmark results, not production
+capacity or service-level guarantees.
+
+### Docker Verification
+
+- Successful Linux container startup.
+- Healthy readiness status.
+- Non-root execution verified.
+- Model SHA-256 matched the local artifact.
+- All five frontend resource requests returned HTTP 200.
+- Docker-local prediction agreement: 10/10.
+- Correct smoke-test classifications: 9/10.
+- Invalid request rejection: 5/5.
+- Successful restart and readiness recovery.
+
+### Final Verification
+
+```powershell
+python -m pip check
+python main.py --verify
+python -m scripts.verify_api_submission
+python -m pytest tests -q
+npm test
+npm run test:e2e
+```
+
+When the API version changes, regenerate the API
+benchmark against the running updated service before
+executing the API submission verifier.
+
+### Known Limitations
+
+- The model was trained on low-resolution sklearn digits.
+- External handwriting accuracy has not been established.
+- Complex backgrounds and multiple digits are unsupported.
+- The model can misclassify otherwise valid inputs.
+- No calibrated prediction confidence is provided.
+- Authentication, rate limiting and public cloud
+  deployment are not implemented.
+- A non-blocking Starlette/AnyIO deprecation warning
+  remains in the current test environment.
+- Local benchmark results do not establish scalability.
+
+This is an educational, production-oriented application,
+not a certified production OCR service.
+
+### Day 5 Documentation
+
+- [Day 5 internship report](docs/DAY_5_REPORT.md)
+- [Frontend architecture](docs/FRONTEND_ARCHITECTURE.md)
+- [API documentation](docs/API_DOCUMENTATION.md)
+- [API testing guide](docs/API_TESTING.md)
+- [API benchmark report](docs/API_TEST_REPORT.md)
+- [Benchmark evidence](experiments/api/api_test_results.json)

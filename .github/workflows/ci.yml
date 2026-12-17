@@ -1,5 +1,5 @@
 
-name: Python CI
+name: Application CI
 
 on:
   push:
@@ -18,9 +18,9 @@ permissions:
 
 jobs:
   test:
-    name: Automated Python Tests
+    name: Python, JavaScript and Browser Tests
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     env:
       MPLBACKEND: Agg

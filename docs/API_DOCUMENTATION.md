@@ -24,6 +24,38 @@ Checks application liveness, not readiness. No request body. HTTP 200:
 {"status":"ok","service":"digit-recognition"}
 ```
 
+
+## GET /ready
+
+Checks whether the verified model is available
+for inference.
+
+HTTP 200:
+
+```json
+{
+    "status": "ready",
+    "model_loaded": true
+}
+```
+
+HTTP 503 is returned if the model is unavailable.
+
+## Browser Application
+
+The frontend is available at:
+
+http://127.0.0.1:8000/ui/
+
+PNG, JPEG and WebP images are processed locally
+in the browser into 64 numerical pixel values.
+
+The /predict endpoint accepts numerical features,
+not raw image files.
+
+See [Frontend Architecture](FRONTEND_ARCHITECTURE.md)
+for implementation details.
+
 ## GET /model-info
 
 No request body. Example HTTP 200 for the recorded model:
