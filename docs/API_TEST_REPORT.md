@@ -2,7 +2,7 @@
 
 Status: **PASS**
 
-Executed UTC: 2026-12-15T16:00:52.137348+00:00
+Executed UTC: 2026-12-17T08:03:53.589941+00:00
 Client environment: Windows-11-10.0.26300-SP0; Python 3.14.4
 Local reference artifact SHA-256: `ee422d6145134360ecaaf476a970d3db91d1a6757e186d929598e7168bc50f89`
 
@@ -15,14 +15,14 @@ Local reference artifact SHA-256: `ee422d6145134360ecaaf476a970d3db91d1a6757e186
 | matching_predictions | 360 | 40 |
 | agreement_rate | 1 | 1 |
 | error_rate | 0 | 0 |
-| wall_seconds | 0.641742 | 0.0537133 |
-| requests_per_second | 560.973 | 744.695 |
-| mean_ms (successful requests) | 1.770 | 5.117 |
-| median_ms (successful requests) | 1.735 | 5.084 |
-| p95_ms (successful requests) | 2.085 | 6.873 |
-| p99_ms (successful requests) | 2.526 | 7.619 |
-| min_ms (successful requests) | 1.523 | 3.299 |
-| max_ms (successful requests) | 3.091 | 8.022 |
+| wall_seconds | 0.848587 | 0.0701873 |
+| requests_per_second | 424.235 | 569.904 |
+| mean_ms (successful requests) | 2.342 | 6.687 |
+| median_ms (successful requests) | 2.192 | 6.752 |
+| p95_ms (successful requests) | 3.880 | 9.016 |
+| p99_ms (successful requests) | 4.239 | 9.208 |
+| min_ms (successful requests) | 1.816 | 4.999 |
+| max_ms (successful requests) | 5.058 | 9.309 |
 
 Negative/protocol checks: 15/15
 Recovery: True
