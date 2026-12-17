@@ -24,3 +24,9 @@ outputs/*
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# JavaScript development and testing
+node_modules/
+playwright-report/
+test-results/
+playwright/.cache/
