@@ -10,6 +10,38 @@ from fastapi import Request
 logger = logging.getLogger(__name__)
 
 
+KNOWN_STATIC_PATHS = frozenset({
+    "/ui",
+    "/ui/",
+    "/ui/index.html",
+    "/ui/styles.css",
+    "/ui/app.js",
+    "/ui/preprocessing.js",
+    "/ui/favicon.svg",
+    "/docs",
+    "/docs/oauth2-redirect",
+    "/redoc",
+    "/openapi.json",
+})
+
+
+def resolve_log_path(request: Request) -> str:
+    """Resolve a safe, bounded route label."""
+
+    path = request.url.path
+
+    if path in KNOWN_STATIC_PATHS:
+        return path
+
+    route = request.scope.get("route")
+    route_path = getattr(route, "path", None)
+
+    if isinstance(route_path, str) and route_path:
+        return route_path
+
+    return "<unmatched>"
+
+
 async def log_requests(request: Request, call_next):
     """Record request status and processing duration."""
 
@@ -24,13 +56,14 @@ async def log_requests(request: Request, call_next):
     finally:
         duration_ms = (perf_counter() - start) * 1000
 
-        route = request.scope.get("route")
-        path = getattr(route, "path", "<unmatched>")
+        path = resolve_log_path(request)
 
         if status_code >= 500:
             level = logging.ERROR
+
         elif status_code >= 400:
             level = logging.WARNING
+
         else:
             level = logging.INFO
 

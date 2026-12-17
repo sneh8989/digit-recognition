@@ -48,6 +48,9 @@ let isPredicting = false;
 let predictionVersion = 0;
 let checkingApi = false;
 
+let isLoadingImage = false;
+let drawingColor = "#000000";
+
 function showMessage(text = "", type = "") {
     message.textContent = text;
     message.className = type;
@@ -58,11 +61,14 @@ function updatePredictButton() {
         !apiReady ||
         currentPixels === null ||
         activePointer !== null ||
-        isPredicting;
+        isPredicting ||
+        isLoadingImage;
 
     predictBtn.textContent = isPredicting
         ? "Predicting..."
-        : "Predict digit";
+        : isLoadingImage
+            ? "Loading image..."
+            : "Predict digit";
 }
 
 function resetPrediction() {
@@ -125,14 +131,27 @@ function fillBackground() {
 function clearCanvas() {
     uploadVersion += 1;
 
+    if (
+        activePointer !== null &&
+        canvas.hasPointerCapture(activePointer)
+    ) {
+        const pointer = activePointer;
+
+        activePointer = null;
+        canvas.releasePointerCapture(pointer);
+    }
+
     activePointer = null;
     lastPoint = null;
     hasInput = false;
+    isLoadingImage = false;
+    drawingColor = "#000000";
 
     fillBackground();
     resetPrediction();
 
     imageInput.value = "";
+
     showMessage("Canvas cleared.");
 }
 
@@ -149,8 +168,8 @@ function getCanvasPosition(event) {
 }
 
 function drawLine(start, end) {
-    ctx.strokeStyle = "#000000";
-    ctx.fillStyle = "#000000";
+    ctx.strokeStyle = drawingColor;
+    ctx.fillStyle = drawingColor;
     ctx.lineWidth = 20;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -179,6 +198,7 @@ function startDrawing(event) {
     event.preventDefault();
 
     uploadVersion += 1;
+    isLoadingImage = false;
     activePointer = event.pointerId;
 
     canvas.setPointerCapture(event.pointerId);
@@ -224,18 +244,30 @@ function stopDrawing(event) {
     }
 }
 
+
 async function loadImage(file) {
     if (!file) {
         return;
     }
 
-    const version = ++uploadVersion;
+    if (activePointer !== null) {
+        showMessage(
+            "Finish drawing before uploading an image.",
+            "error"
+        );
+        return;
+    }
 
     if (!ALLOWED_TYPES.has(file.type)) {
         showMessage(
             "Please upload a PNG, JPEG or WebP image.",
             "error"
         );
+        return;
+    }
+
+    if (file.size === 0) {
+        showMessage("The selected image is empty.", "error");
         return;
     }
 
@@ -247,10 +279,19 @@ async function loadImage(file) {
         return;
     }
 
+    const version = ++uploadVersion;
+
+    isLoadingImage = true;
+
     resetPrediction();
-    const objectUrl = URL.createObjectURL(file);
+
+    showMessage("Loading image...");
+
+    let objectUrl = null;
 
     try {
+        objectUrl = URL.createObjectURL(file);
+
         const image = new Image();
 
         image.src = objectUrl;
@@ -264,8 +305,8 @@ async function loadImage(file) {
         if (
             image.naturalWidth > MAX_IMAGE_DIMENSION ||
             image.naturalHeight > MAX_IMAGE_DIMENSION ||
-            image.naturalWidth === 0 ||
-            image.naturalHeight === 0
+            image.naturalWidth <= 0 ||
+            image.naturalHeight <= 0
         ) {
             throw new Error(
                 "Image dimensions must be between 1 and 4096 pixels."
@@ -287,55 +328,116 @@ async function loadImage(file) {
             Math.round(image.naturalHeight * scale)
         );
 
-        const x = (canvas.width - width) / 2;
-        const y = (canvas.height - height) / 2;
+        const x = Math.round(
+            (canvas.width - width) / 2
+        );
 
-        const temporaryCanvas = document.createElement("canvas");
+        const y = Math.round(
+            (canvas.height - height) / 2
+        );
+
+        const temporaryCanvas =
+            document.createElement("canvas");
 
         temporaryCanvas.width = width;
         temporaryCanvas.height = height;
 
-        const temporaryContext = temporaryCanvas.getContext("2d");
+        const temporaryContext =
+            temporaryCanvas.getContext("2d");
 
         temporaryContext.fillStyle = "#ffffff";
-        temporaryContext.fillRect(0, 0, width, height);
 
-        temporaryContext.drawImage(image, 0, 0, width, height);
+        temporaryContext.fillRect(
+            0, 0, width, height
+        );
+
+        temporaryContext.drawImage(
+            image, 0, 0, width, height
+        );
 
         const background = Math.round(
             DigitPreprocessing.estimateBackground(
-                temporaryContext.getImageData(0, 0, width, height)
+                temporaryContext.getImageData(
+                    0, 0, width, height
+                )
             )
         );
 
-        ctx.fillStyle = `rgb(${background}, ${background}, ${background})`;
+        // Prepare the new image without changing existing input.
+        const preparedCanvas =
+            document.createElement("canvas");
 
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        preparedCanvas.width = canvas.width;
+        preparedCanvas.height = canvas.height;
 
-        ctx.drawImage(temporaryCanvas, x, y);
+        const preparedContext =
+            preparedCanvas.getContext("2d");
+
+        preparedContext.fillStyle =
+            `rgb(${background}, ${background}, ${background})`;
+
+        preparedContext.fillRect(
+            0, 0, canvas.width, canvas.height
+        );
+
+        preparedContext.drawImage(
+            temporaryCanvas, x, y
+        );
+
+        // Validate before replacing the user's previous drawing.
+        const pixels =
+            DigitPreprocessing.preprocessImageData(
+                preparedContext.getImageData(
+                    0, 0, canvas.width, canvas.height
+                )
+            );
+
+        if (version !== uploadVersion) {
+            return;
+        }
+
+        ctx.drawImage(preparedCanvas, 0, 0);
+
+        drawingColor = background >= 128
+            ? "#000000"
+            : "#ffffff";
 
         activePointer = null;
         lastPoint = null;
         hasInput = true;
 
-        resetPrediction();
+        currentPixels = pixels;
 
-        if (updatePreview()) {
-            showMessage(
-                "Image uploaded and preprocessed successfully.",
-                "success"
-            );
-        }
+        DigitPreprocessing.renderPreview(
+            previewCanvas,
+            currentPixels
+        );
+
+        showMessage(
+            "Image uploaded and preprocessed successfully.",
+            "success"
+        );
 
     } catch (error) {
         if (version === uploadVersion) {
+            // Recover the previous valid canvas input.
+            updatePreview();
+
             showMessage(
                 error.message || "Unable to load image.",
                 "error"
             );
         }
+
     } finally {
-        URL.revokeObjectURL(objectUrl);
+        if (objectUrl !== null) {
+            URL.revokeObjectURL(objectUrl);
+        }
+
+        if (version === uploadVersion) {
+            isLoadingImage = false;
+            updatePredictButton();
+        }
     }
 }
 
@@ -477,7 +579,12 @@ async function predictDigit() {
         return;
     }
 
-    if (isPredicting || activePointer !== null) {
+    if (
+        isPredicting ||
+        isLoadingImage ||
+        activePointer !== null ||
+        currentPixels === null
+    ) {
         return;
     }
 
@@ -536,7 +643,7 @@ async function predictDigit() {
             "Prediction completed";
 
         showMessage(
-            `The model recognized digit ${digit}.`,
+            `The model predicts digit ${digit}.`,
             "success"
         );
 
