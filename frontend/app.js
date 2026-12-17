@@ -27,18 +27,48 @@ const ALLOWED_TYPES = new Set([
     "image/webp"
 ]);
 
+const apiStatus = document.getElementById("api-status");
+const apiStatusText = document.getElementById("api-status-text");
+
+const modelName = document.getElementById("model-name");
+const modelAccuracy = document.getElementById("model-accuracy");
+const modelF1 = document.getElementById("model-f1");
+
 let activePointer = null;
 let lastPoint = null;
 let hasInput = false;
 let uploadVersion = 0;
 let currentPixels = null;
 
+const API_BASE = window.location.origin;
+const REQUEST_TIMEOUT = 10000;
+
+let apiReady = false;
+let isPredicting = false;
+let predictionVersion = 0;
+let checkingApi = false;
+
 function showMessage(text = "", type = "") {
     message.textContent = text;
     message.className = type;
 }
 
+function updatePredictButton() {
+    predictBtn.disabled =
+        !apiReady ||
+        currentPixels === null ||
+        activePointer !== null ||
+        isPredicting;
+
+    predictBtn.textContent = isPredicting
+        ? "Predicting..."
+        : "Predict digit";
+}
+
 function resetPrediction() {
+    predictionVersion += 1;
+
+    isPredicting = false;
     currentPixels = null;
 
     predictionResult.textContent = "—";
@@ -46,6 +76,8 @@ function resetPrediction() {
 
     previewCtx.fillStyle = "#000000";
     previewCtx.fillRect(0, 0, 8, 8);
+
+    updatePredictButton();
 }
 
 function updatePreview() {
@@ -79,6 +111,9 @@ function updatePreview() {
         showMessage(error.message, "error");
 
         return false;
+
+    } finally {
+        updatePredictButton();
     }
 }
 
@@ -212,6 +247,7 @@ async function loadImage(file) {
         return;
     }
 
+    resetPrediction();
     const objectUrl = URL.createObjectURL(file);
 
     try {
@@ -310,6 +346,7 @@ canvas.addEventListener("pointercancel", stopDrawing);
 canvas.addEventListener("lostpointercapture", stopDrawing);
 
 clearBtn.addEventListener("click", clearCanvas);
+predictBtn.addEventListener("click", predictDigit);
 
 uploadBtn.addEventListener("click", () => {
     imageInput.click();
@@ -323,15 +360,227 @@ imageInput.addEventListener("change", async () => {
     await loadImage(file);
 });
 
+
+async function requestJson(endpoint, options = {}) {
+    const controller = new AbortController();
+
+    const timeout = setTimeout(
+        () => controller.abort(),
+        REQUEST_TIMEOUT
+    );
+
+    try {
+        const response = await fetch(
+            `${API_BASE}${endpoint}`,
+            {
+                ...options,
+                signal: controller.signal,
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            const error = new Error(
+                data?.error?.message ||
+                `Request failed with status ${response.status}.`
+            );
+
+            error.status = response.status;
+
+            throw error;
+        }
+
+        if (data === null) {
+            throw new Error("Invalid server response.");
+        }
+
+        return data;
+
+    } catch (error) {
+        if (error.name === "AbortError") {
+            throw new Error("Request timed out. Please try again.");
+        }
+
+        throw error;
+
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
+
+function setApiReady(ready) {
+    apiReady = ready;
+
+    apiStatus.classList.toggle("online", ready);
+    apiStatus.classList.toggle("offline", !ready);
+
+    apiStatusText.textContent = ready
+        ? "API ready"
+        : "API unavailable";
+
+    updatePredictButton();
+}
+
+
+async function refreshApiStatus() {
+    if (checkingApi) {
+        return;
+    }
+
+    checkingApi = true;
+
+    try {
+        const readiness = await requestJson("/ready");
+
+        setApiReady(
+            readiness.status === "ready" &&
+            readiness.model_loaded === true
+        );
+
+    } catch {
+        setApiReady(false);
+    }
+
+    try {
+        const info = await requestJson("/model-info");
+
+        modelName.textContent = info.model
+            .replace(/_/g, " ")
+            .toUpperCase();
+
+        modelAccuracy.textContent =
+            `${(info.accuracy * 100).toFixed(2)}%`;
+
+        modelF1.textContent =
+            `${(info.macro_f1 * 100).toFixed(2)}%`;
+
+    } catch {
+        modelName.textContent = "Unavailable";
+        modelAccuracy.textContent = "—";
+        modelF1.textContent = "—";
+
+    } finally {
+        checkingApi = false;
+    }
+}
+
+
+async function predictDigit() {
+    if (!apiReady) {
+        showMessage(
+            "The inference service is unavailable.",
+            "error"
+        );
+        return;
+    }
+
+    if (isPredicting || activePointer !== null) {
+        return;
+    }
+
+    if (!updatePreview()) {
+        return;
+    }
+
+    const version = ++predictionVersion;
+    const pixels = [...currentPixels];
+
+    isPredicting = true;
+
+    predictionResult.textContent = "—";
+    predictionStatus.textContent = "Running inference...";
+
+    showMessage("Sending preprocessed digit to the model.");
+
+    updatePredictButton();
+
+    try {
+        const result = await requestJson(
+            "/predict",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    pixels: pixels
+                })
+            }
+        );
+
+        // Ignore outdated responses.
+        if (version !== predictionVersion) {
+            return;
+        }
+
+        const digit = result.predicted_digit;
+
+        if (
+            !Number.isInteger(digit) ||
+            digit < 0 ||
+            digit > 9
+        ) {
+            throw new Error(
+                "Unexpected prediction response."
+            );
+        }
+
+        predictionResult.textContent = String(digit);
+
+        predictionStatus.textContent =
+            "Prediction completed";
+
+        showMessage(
+            `The model recognized digit ${digit}.`,
+            "success"
+        );
+
+    } catch (error) {
+        if (version !== predictionVersion) {
+            return;
+        }
+
+        predictionResult.textContent = "—";
+
+        predictionStatus.textContent =
+            "Prediction failed";
+
+        showMessage(
+            error.message || "Unable to complete prediction.",
+            "error"
+        );
+
+        if (error.status === 503 || error.status === undefined) {
+            setApiReady(false);
+        }
+
+    } finally {
+        if (version === predictionVersion) {
+            isPredicting = false;
+            updatePredictButton();
+        }
+    }
+}
+
 function initialize() {
     fillBackground();
     resetPrediction();
 
-    predictBtn.disabled = true;
+    apiStatusText.textContent = "Checking API...";
 
     showMessage(
-        "Draw or upload a digit to generate its 8 × 8 preview."
+        "Draw or upload a digit to begin."
     );
+
+    refreshApiStatus();
+
+    // Periodically check readiness and model information.
+    setInterval(refreshApiStatus, 15000);
 }
 
 initialize();

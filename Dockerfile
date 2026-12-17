@@ -22,6 +22,7 @@ RUN groupadd --gid 10001 appuser \
 
 COPY src/ ./src/
 COPY api/ ./api/
+COPY frontend/ ./frontend/
 
 COPY models/best_model.joblib ./models/
 COPY experiments/best_model_info.json ./experiments/
